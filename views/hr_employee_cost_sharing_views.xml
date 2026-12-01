@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Cost Sharing List -->
+    <record id="view_hr_employee_cost_sharing_list" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.list</field>
+        <field name="model">hr.employee.cost.sharing</field>
+        <field name="arch" type="xml">
+            <list string="Employee Cost Sharing"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state == 'active'"
+                  decoration-success="state == 'completed'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="start_date"/>
+                <field name="total_obligation_amount" sum="Total Obligation"/>
+                <field name="deduction_percentage"/>
+                <field name="calculation_basis"/>
+                <field name="deduct_from_salary" optional="show"/>
+                <field name="monthly_deduction_amount" optional="hide"/>
+                <field name="total_deducted" optional="show" sum="Total Deducted"/>
+                <field name="remaining_balance" sum="Total Remaining"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                         decoration-info="state == 'draft'"
+                         decoration-warning="state == 'active'"
+                         decoration-success="state == 'completed'"
+                         decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Cost Sharing Form -->
+    <record id="view_hr_employee_cost_sharing_form" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.form</field>
+        <field name="model">hr.employee.cost.sharing</field>
+        <field name="arch" type="xml">
+            <form string="Employee Cost Sharing">
+                <header>
+                    <button name="action_activate" type="object"
+                            string="Activate"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"
+                            groups="hr.group_hr_manager"
+                            confirm="This will post the initial obligation to the ledger and set the record to Active."/>
+                    <button name="action_compute_deduction" type="object"
+                            string="Compute &amp; Post Deduction"
+                            class="oe_highlight"
+                            invisible="state != 'active'"
+                            groups="hr.group_hr_manager"/>
+                    <button name="action_register_direct_payment" type="object"
+                            string="Register Direct Payment"
+                            invisible="state != 'active'"
+                            groups="hr.group_hr_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"
+                            groups="hr.group_hr_manager"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"
+                            groups="hr.group_hr_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Obligation Details">
+                            <field name="employee_id" options="{'no_create': True}"
+                                     readonly="state in ('active', 'completed')"/>
+                            <field name="department_id"/>
+                            <field name="start_date" readonly="state in ('active', 'completed')"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                     options="{'no_create': True}"
+                                     readonly="state in ('active', 'completed')"/>
+                            <field name="currency_id" groups="base.group_multi_currency"
+                                     readonly="state in ('active', 'completed')"/>
+                        </group>
+                        <group string="Deduction Terms">
+                            <field name="total_obligation_amount"
+                                     readonly="state in ('active', 'completed')"/>
+                            <field name="deduction_percentage"
+                                     readonly="state in ('completed', 'cancelled')"/>
+                            <field name="calculation_basis"
+                                     readonly="state in ('active', 'completed')"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Payroll Deduction">
+                            <field name="deduct_from_salary"
+                                     readonly="state in ('completed', 'cancelled')"
+                                     groups="hr.group_hr_manager"/>
+                            <field name="monthly_deduction_amount"/>
+                            <field name="salary_attachment_id"
+                                     invisible="not salary_attachment_id"
+                                     groups="hr.group_hr_manager"/>
+                            <button name="action_open_salary_attachment" type="object"
+                                    string="Open Salary Adjustment"
+                                    class="btn-link"
+                                    invisible="not salary_attachment_id"
+                                    groups="hr.group_hr_manager"/>
+                        </group>
+                        <group string="Balances">
+                            <field name="total_debited"/>
+                            <field name="total_deducted"/>
+                            <field name="remaining_balance"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cost Sharing Ledger" name="ledger">
+                            <field name="ledger_line_ids"
+                                     readonly="state in ('completed', 'cancelled')">
+                                <list string="Ledger" create="1" delete="1"
+                                      default_order="date asc, id asc"
+                                      decoration-danger="transaction_type == 'initial'"
+                                      decoration-success="transaction_type in ('scheduled_deduction', 'direct_payment')"
+                                      decoration-warning="transaction_type == 'percentage_adjustment'"
+                                      decoration-info="transaction_type == 'waiver'">
+                                    <field name="date"/>
+                                    <field name="reference"/>
+                                    <field name="transaction_type"/>
+                                    <field name="base_amount" optional="show"/>
+                                    <field name="applied_percentage" optional="show"/>
+                                    <field name="debit" sum="Total Debit"/>
+                                    <field name="credit" sum="Total Credit"/>
+                                    <field name="running_balance"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="employee_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Cost Sharing Search -->
+    <record id="view_hr_employee_cost_sharing_search" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.search</field>
+        <field name="model">hr.employee.cost.sharing</field>
+        <field name="arch" type="xml">
+            <search string="Search Cost Sharing">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Active" name="filter_active" domain="[('state', '=', 'active')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Gross Salary" name="filter_gross" domain="[('calculation_basis', '=', 'gross')]"/>
+                <filter string="Net Salary" name="filter_net" domain="[('calculation_basis', '=', 'net')]"/>
+                <filter string="Total Obligation" name="filter_obligation" domain="[('calculation_basis', '=', 'obligation')]"/>
+                <group>
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Calculation Basis" name="group_basis" context="{'group_by': 'calculation_basis'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Cost Sharing Action -->
+    <record id="action_hr_employee_cost_sharing" model="ir.actions.act_window">
+        <field name="name">Employee Cost Sharing</field>
+        <field name="res_model">hr.employee.cost.sharing</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hr_employee_cost_sharing_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create an employee cost sharing obligation
+            </p>
+            <p>
+                Activate to post the initial obligation into the ledger, then compute
+                percentage-based deductions until the remaining balance reaches zero.
+            </p>
+        </field>
+    </record>
+
+</odoo>

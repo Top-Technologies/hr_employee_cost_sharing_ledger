@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_employee_cost_sharing_ledger_list" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.ledger.list</field>
+        <field name="model">hr.employee.cost.sharing.ledger</field>
+        <field name="arch" type="xml">
+            <list string="Cost Sharing Ledger" create="0" edit="0" delete="0"
+                  default_order="date asc, id asc"
+                  decoration-danger="transaction_type == 'initial'"
+                  decoration-success="transaction_type in ('scheduled_deduction', 'direct_payment')"
+                  decoration-warning="transaction_type == 'percentage_adjustment'"
+                  decoration-info="transaction_type == 'waiver'">
+                <field name="date"/>
+                <field name="cost_sharing_id"/>
+                <field name="employee_id"/>
+                <field name="reference"/>
+                <field name="transaction_type"/>
+                <field name="base_amount" optional="show"/>
+                <field name="applied_percentage" optional="show"/>
+                <field name="debit" sum="Total Debit"/>
+                <field name="credit" sum="Total Credit"/>
+                <field name="running_balance"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_cost_sharing_ledger_form" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.ledger.form</field>
+        <field name="model">hr.employee.cost.sharing.ledger</field>
+        <field name="arch" type="xml">
+            <form string="Cost Sharing Ledger Entry" create="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="cost_sharing_id"/>
+                            <field name="employee_id"/>
+                            <field name="date"/>
+                            <field name="transaction_type"/>
+                            <field name="reference"/>
+                        </group>
+                        <group>
+                            <field name="base_amount"/>
+                            <field name="applied_percentage"/>
+                            <field name="debit"/>
+                            <field name="credit"/>
+                            <field name="running_balance"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_cost_sharing_ledger_search" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.ledger.search</field>
+        <field name="model">hr.employee.cost.sharing.ledger</field>
+        <field name="arch" type="xml">
+            <search string="Search Ledger">
+                <field name="cost_sharing_id"/>
+                <field name="employee_id"/>
+                <field name="reference"/>
+                <filter string="Initial Obligation" name="initial" domain="[('transaction_type', '=', 'initial')]"/>
+                <filter string="Scheduled Deduction" name="scheduled" domain="[('transaction_type', '=', 'scheduled_deduction')]"/>
+                <filter string="Direct Payment" name="direct" domain="[('transaction_type', '=', 'direct_payment')]"/>
+                <filter string="Percentage Adjustment" name="pct" domain="[('transaction_type', '=', 'percentage_adjustment')]"/>
+                <filter string="Waiver/Adjustment" name="waiver" domain="[('transaction_type', '=', 'waiver')]"/>
+                <group>
+                    <filter string="Cost Sharing" name="group_cs" context="{'group_by': 'cost_sharing_id'}"/>
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'transaction_type'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_cost_sharing_ledger" model="ir.actions.act_window">
+        <field name="name">Cost Sharing Ledger</field>
+        <field name="res_model">hr.employee.cost.sharing.ledger</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hr_employee_cost_sharing_ledger_search"/>
+        <field name="context">{}</field>
+    </record>
+
+</odoo>

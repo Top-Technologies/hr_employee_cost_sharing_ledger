@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_employee_cost_sharing_deduction_wizard_form" model="ir.ui.view">
+        <field name="name">hr.employee.cost.sharing.deduction.wizard.form</field>
+        <field name="model">hr.employee.cost.sharing.deduction.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Compute &amp; Post Deduction">
+                <group>
+                    <group string="Obligation">
+                        <field name="employee_id" options="{'no_create': True}"/>
+                        <field name="cost_sharing_id" options="{'no_create': True}"/>
+                        <field name="calculation_basis"/>
+                        <field name="remaining_balance" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group string="Calculation">
+                        <field name="deduction_date"/>
+                        <field name="transaction_type"/>
+                        <field name="base_amount"/>
+                        <field name="deduction_percentage"/>
+                        <field name="computed_amount" readonly="1"/>
+                        <field name="deduction_amount"/>
+                        <field name="reference" placeholder="Payroll run / receipt / waiver ref..."/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    Deduction = Base Amount × (Percentage / 100), automatically capped at the
+                    Remaining Balance so the ledger never goes below 0.00.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Post Deduction"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_cost_sharing_deduction_wizard" model="ir.actions.act_window">
+        <field name="name">Compute &amp; Post Deduction</field>
+        <field name="res_model">hr.employee.cost.sharing.deduction.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_hr_employee_cost_sharing"/>
+        <field name="binding_view_types">form</field>
+    </record>
+
+</odoo>

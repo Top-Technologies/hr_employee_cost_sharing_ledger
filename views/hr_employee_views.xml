@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Smart button: remaining cost sharing balance -->
+    <record id="view_hr_employee_form_cost_sharing_smart_button" model="ir.ui.view">
+        <field name="name">hr.employee.form.cost.sharing.smart.button</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_employee_cost_sharing"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-share-alt"
+                        groups="hr.group_hr_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="cost_sharing_balance_total" widget="monetary"/>
+                        </span>
+                        <span class="o_stat_text">Cost Sharing</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cost Sharing notebook page -->
+    <record id="view_hr_employee_form_cost_sharing_page" model="ir.ui.view">
+        <field name="name">hr.employee.form.cost.sharing.page</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="priority">45</field>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cost Sharing" name="employee_cost_sharing" groups="hr.group_hr_user">
+                    <field name="currency_id" invisible="1"/>
+                    <field name="cost_sharing_count" invisible="1"/>
+
+                    <!-- KPI summary -->
+                    <div class="row mb-3">
+                        <div class="col-12 col-md-3 mb-2">
+                            <div class="border rounded p-3 h-100 bg-view">
+                                <div class="text-muted small">Total Obligation</div>
+                                <div class="fs-4 fw-bold">
+                                    <field name="cost_sharing_obligation_total" widget="monetary" readonly="1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3 mb-2">
+                            <div class="border rounded p-3 h-100 bg-view">
+                                <div class="text-muted small">Active Deduction %</div>
+                                <div class="fs-4 fw-bold">
+                                    <field name="cost_sharing_active_percentage" readonly="1"/>
+                                    <span>%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3 mb-2">
+                            <div class="border rounded p-3 h-100 bg-view">
+                                <div class="text-muted small">Total Paid/Deducted</div>
+                                <div class="fs-4 fw-bold">
+                                    <field name="cost_sharing_deducted_total" widget="monetary" readonly="1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3 mb-2">
+                            <div class="border rounded p-3 h-100 bg-view">
+                                <div class="text-muted small">Remaining Ledger Balance</div>
+                                <div class="fs-4 fw-bold text-primary">
+                                    <field name="cost_sharing_balance_total" widget="monetary" readonly="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-2" groups="hr.group_hr_manager">
+                        <button name="action_compute_cost_sharing_deduction"
+                                type="object"
+                                string="Compute &amp; Post Deduction"
+                                class="btn btn-primary"
+                                icon="fa-calculator"/>
+                    </div>
+
+                    <separator string="Cost Sharing Obligations"/>
+                    <field name="cost_sharing_ids" context="{'default_employee_id': id}">
+                        <list string="Cost Sharing"
+                              editable="bottom"
+                              decoration-info="state == 'draft'"
+                              decoration-warning="state == 'active'"
+                              decoration-success="state == 'completed'"
+                              decoration-muted="state == 'cancelled'">
+                            <field name="name" readonly="1"/>
+                            <field name="start_date" readonly="state in ('active', 'completed')"/>
+                            <field name="total_obligation_amount" readonly="state in ('active', 'completed')"/>
+                            <field name="deduction_percentage"
+                                     readonly="state in ('completed', 'cancelled')"/>
+                            <field name="calculation_basis" readonly="state in ('active', 'completed')"/>
+                            <field name="deduct_from_salary"
+                                     readonly="state in ('completed', 'cancelled')"/>
+                            <field name="monthly_deduction_amount" optional="hide" readonly="1"/>
+                            <field name="total_deducted" optional="show" readonly="1"/>
+                            <field name="remaining_balance" readonly="1"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="state" widget="badge" readonly="1"
+                                     decoration-info="state == 'draft'"
+                                     decoration-warning="state == 'active'"
+                                     decoration-success="state == 'completed'"
+                                     decoration-danger="state == 'cancelled'"/>
+                        </list>
+                    </field>
+
+                    <separator string="Cost Sharing Ledger (Chronological)"/>
+                    <field name="cost_sharing_ledger_ids" readonly="1">
+                        <list string="Cost Sharing Ledger" create="0" delete="0" edit="0"
+                              default_order="date asc, id asc"
+                              decoration-danger="transaction_type == 'initial'"
+                              decoration-success="transaction_type in ('scheduled_deduction', 'direct_payment')"
+                              decoration-warning="transaction_type == 'percentage_adjustment'"
+                              decoration-info="transaction_type == 'waiver'">
+                            <field name="date"/>
+                            <field name="reference"/>
+                            <field name="transaction_type"/>
+                            <field name="base_amount"/>
+                            <field name="applied_percentage"/>
+                            <field name="debit" sum="Total Debit"/>
+                            <field name="credit" sum="Total Credit"/>
+                            <field name="running_balance"/>
+                            <field name="cost_sharing_id" optional="hide"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

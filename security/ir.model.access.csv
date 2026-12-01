@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_employee_cost_sharing_hr_user,hr.employee.cost.sharing.hr.user,model_hr_employee_cost_sharing,hr.group_hr_user,1,0,0,0
+access_hr_employee_cost_sharing_hr_manager,hr.employee.cost.sharing.hr.manager,model_hr_employee_cost_sharing,hr.group_hr_manager,1,1,1,1
+access_hr_employee_cost_sharing_ledger_hr_user,hr.employee.cost.sharing.ledger.hr.user,model_hr_employee_cost_sharing_ledger,hr.group_hr_user,1,0,0,0
+access_hr_employee_cost_sharing_ledger_hr_manager,hr.employee.cost.sharing.ledger.hr.manager,model_hr_employee_cost_sharing_ledger,hr.group_hr_manager,1,1,1,1
+access_hr_employee_cost_sharing_deduction_wizard_hr_manager,hr.employee.cost.sharing.deduction.wizard.hr.manager,model_hr_employee_cost_sharing_deduction_wizard,hr.group_hr_manager,1,1,1,1
+access_hr_salary_attachment_hr_manager_cost_sharing_read,hr.salary.attachment.hr.manager.cost.sharing.read,model_hr_salary_attachment,hr.group_hr_manager,1,0,0,0
